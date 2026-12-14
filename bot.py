@@ -32,12 +32,14 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             max_tokens=2048,
             messages=history,
         )
-        reply = response.content[0].text
+        reply = "".join(b.text for b in response.content if b.type == "text")
     except Exception as e:
         history.pop()
         await update.message.reply_text(f"出错了：{e}")
         return
 
+    if not reply:
+        reply = "……"
     history.append({"role": "assistant", "content": reply})
     for i in range(0, len(reply), 4000):
         await update.message.reply_text(reply[i:i + 4000])
